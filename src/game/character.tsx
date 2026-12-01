@@ -10,7 +10,7 @@ import { createBlink } from "@/game/animations/blink"
 import { motion } from "@/game/input"
 
 export function Character({ height }: { height: number }) {
-  const { scene } = useGLTF("/models/character.glb")
+  const { scene } = useGLTF("/character.glb")
 
   const rig = useMemo(() => {
     const copy = clone(scene)

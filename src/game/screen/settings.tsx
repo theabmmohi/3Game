@@ -1,5 +1,5 @@
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
+import {  DialogContent } from "@/components/ui/dialog"
 
 export function Settings() {
-  return <AlertDialogContent>settings</AlertDialogContent>
+  return <DialogContent>settings</DialogContent>
 }

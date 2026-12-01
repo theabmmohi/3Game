@@ -6,7 +6,7 @@ import "@/main.css"
 
 createRoot(document.getElementById("game")!).render(
   <StrictMode>
+    <Toaster position="top-center" swipeDirections={["left", "right", "top"]} className="select-none" duration={2500} />
     <Game />
-    <Toaster />
   </StrictMode>
 )
