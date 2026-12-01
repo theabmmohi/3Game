@@ -1,9 +1,9 @@
+import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from "@react-three/rapier"
 import { Group, Vector3, Euler, MathUtils, Quaternion } from "three"
 import { useKeyboardControls } from "@react-three/drei"
 import { useFrame, useThree } from "@react-three/fiber"
-import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from "@react-three/rapier"
-import { Character } from "@/game/character"
 import { useRef, useEffect, useMemo } from "react"
+import { Character } from "@/game/character"
 import { input, motion } from "@/game/input"
 
 const HEIGHT = 1.75

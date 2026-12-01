@@ -1,12 +1,12 @@
-import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
-import { useGLTF } from "@react-three/drei"
-import { Box3, Group, Vector3 } from "three"
-import { useMemo, useRef } from "react"
-import { useFrame } from "@react-three/fiber"
-import { createWalk } from "@/game/animations/walk"
 import { createSecondaryMotion } from "@/game/animations/secondary"
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import { createSleeves } from "@/game/animations/sleeves"
 import { createBlink } from "@/game/animations/blink"
+import { createWalk } from "@/game/animations/walk"
+import { useFrame } from "@react-three/fiber"
+import { Box3, Group, Vector3 } from "three"
+import { useGLTF } from "@react-three/drei"
+import { useMemo, useRef } from "react"
 import { motion } from "@/game/input"
 
 export function Character({ height }: { height: number }) {

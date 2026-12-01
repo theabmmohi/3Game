@@ -1,6 +1,6 @@
 import { KeyboardControls, Environment, PerformanceMonitor } from "@react-three/drei"
-import { Canvas } from "@react-three/fiber"
 import { CuboidCollider, Physics, RigidBody } from "@react-three/rapier"
+import { Canvas } from "@react-three/fiber"
 import { useState, Suspense } from "react"
 import { Screen } from "@/game/screen"
 import { Player } from "@/game/player"
