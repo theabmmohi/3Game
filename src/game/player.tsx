@@ -2,7 +2,7 @@ import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type Rapier
 import { Group, Vector3, Euler, MathUtils, Quaternion } from "three"
 import { useKeyboardControls } from "@react-three/drei"
 import { useFrame, useThree } from "@react-three/fiber"
-import { useRef, useEffect, useMemo } from "react"
+import { useRef, useEffect } from "react"
 import { Character } from "@/game/character"
 import { input, motion } from "@/game/input"
 
@@ -29,10 +29,17 @@ export function Player() {
   const visual = useRef<Group>(null)
   const jumpWasPressed = useRef(false)
   const grounded = useRef(false)
+  const { world, rapier } = useRapier()
+  const groundRay = useRef<InstanceType<typeof rapier.Ray> | null>(null)
   const [, getKeys] = useKeyboardControls()
   const { gl } = useThree()
-  const { world, rapier } = useRapier()
-  const groundRay = useMemo(() => new rapier.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }), [rapier])
+
+  useEffect(() => {
+    groundRay.current = new rapier.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 })
+    return () => {
+      groundRay.current = null
+    }
+  }, [rapier])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -58,10 +65,12 @@ export function Player() {
 
     // The player body is dynamic, so Rapier applies gravity and resolves floor contacts.
     // This short ray is only used to decide whether a jump may start.
-    groundRay.origin.x = position.x
-    groundRay.origin.y = position.y + 0.05
-    groundRay.origin.z = position.z
-    grounded.current = world.castRay(groundRay, 0.2, true, undefined, undefined, collider.current, body.current) !== null
+    const ray = groundRay.current
+    if (!ray) return
+    ray.origin.x = position.x
+    ray.origin.y = position.y + 0.05
+    ray.origin.z = position.z
+    grounded.current = world.castRay(ray, 0.2, true, undefined, undefined, collider.current, body.current) !== null
 
     pivot.copy(currentPosition).add(lookOffset)
     offset.set(0, 0, DISTANCE).applyEuler(euler.set(-input.pitch, input.yaw, 0, "YXZ"))

@@ -11,12 +11,9 @@ export function Settings() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>3Game Settings</DialogTitle>
-          <DialogDescription>
-            hello
-          </DialogDescription>
+          <DialogDescription>hello</DialogDescription>
         </DialogHeader>
       </DialogContent>
-      <Settings />
     </Dialog>
   )
 }

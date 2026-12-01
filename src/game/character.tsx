@@ -45,7 +45,7 @@ export function Character({ height }: { height: number }) {
     copy.position.set(-hips.x * scale, -box.min.y * scale, -hips.z * scale)
 
     return { model: copy, walk, secondary, sleeves, blink }
-  }, [scene, height, createBlink])
+  }, [scene, height])
 
   // the body drops as the legs spread so the feet stay near the ground
   const body = useRef<Group>(null)

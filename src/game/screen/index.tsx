@@ -1,16 +1,20 @@
 import { RequestFullscreen } from "@/components/request-fullscreen"
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { Stats } from "@react-three/drei"
 import { CameraLook } from "./camera-look"
 import { Settings } from "./settings"
 import { Joystick } from "./joystick"
 
-export function Screen() {
-  const [isTouch, setIsTouch] = useState(false)
+const subscribeToCoarsePointer = (onChange: () => void) => {
+  const query = window.matchMedia("(pointer: coarse)")
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
 
-  useEffect(() => {
-    setIsTouch(window.matchMedia("(pointer: coarse)").matches)
-  }, [])
+const getCoarsePointer = () => window.matchMedia("(pointer: coarse)").matches
+
+export function Screen() {
+  const isTouch = useSyncExternalStore(subscribeToCoarsePointer, getCoarsePointer, () => false)
 
   return (
     <div className="safe-area pointer-events-none absolute inset-0 flex touch-none select-none">
