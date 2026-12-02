@@ -8,11 +8,8 @@ export function Settings() {
       <DialogTrigger render={<Button variant="outline" size="icon" className="pointer-events-auto fixed top-2 right-2 z-50" />}>
         <SettingsIcon aria-hidden="true" />
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>3Game Settings</DialogTitle>
-          <DialogDescription>hello</DialogDescription>
-        </DialogHeader>
+      <DialogContent className="" showCloseButton={false}>
+        <p>Setting content</p>
       </DialogContent>
     </Dialog>
   )
