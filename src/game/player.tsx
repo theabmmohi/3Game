@@ -46,8 +46,8 @@ export function Player() {
     const lock = () => canvas.requestPointerLock()
     const move = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvas) return
-      input.yaw -= e.movementX * 0.002
-      input.pitch = MathUtils.clamp(input.pitch + e.movementY * 0.002, -0.1, 1.2)
+      input.yaw -= e.movementX * 0.002 * (input.sensitivity / 50)
+      input.pitch = MathUtils.clamp(input.pitch + e.movementY * 0.002 * (input.sensitivity / 50), -0.1, 1.2)
     }
     canvas.addEventListener("click", lock)
     document.addEventListener("mousemove", move)

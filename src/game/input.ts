@@ -2,7 +2,8 @@ export const input = {
   moveX: 0,
   moveY: 0,
   yaw: 0,
-  pitch: 0.3
+  pitch: 0.3,
+  sensitivity: 50
 }
 
 /**

@@ -15,8 +15,8 @@ export function CameraLook() {
       onPointerMove={(e) => {
         const l = look.current
         if (!l || l.id !== e.pointerId) return
-        input.yaw -= (e.clientX - l.x) * 0.005
-        input.pitch = MathUtils.clamp(input.pitch + (e.clientY - l.y) * 0.005, -0.1, 1.2)
+        input.yaw -= (e.clientX - l.x) * 0.005 * (input.sensitivity / 50)
+        input.pitch = MathUtils.clamp(input.pitch + (e.clientY - l.y) * 0.005 * (input.sensitivity / 50), -0.1, 1.2)
         l.x = e.clientX
         l.y = e.clientY
       }}
