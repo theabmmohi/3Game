@@ -22,7 +22,7 @@ type Migration = {
 }
 
 const DATABASE_NAME = "3game"
-const DATABASE_VERSION = 5
+const DATABASE_VERSION = 1
 const MIGRATION: Migration = { version: DATABASE_VERSION, up: setupControlsStore }
 
 export const DEFAULT_MOBILE_HUD_POSITIONS: MobileHudPositions = {
