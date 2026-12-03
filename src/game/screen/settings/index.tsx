@@ -20,33 +20,17 @@ const groups = [
     id: "controls",
     label: "Controls",
     Icon: Gamepad2,
-    Component: (props: SettingGroupProps) => (
-      <Controls
-        isTouch={props.isTouch}
-        onCustomizeHUD={props.onCustomizeHUD}
-        sensitivity={props.sensitivity}
-        onSensitivityChange={props.onSensitivityChange}
-      />
-    )
+    Component: (props: SettingGroupProps) => <Controls isTouch={props.isTouch} onCustomizeHUD={props.onCustomizeHUD} sensitivity={props.sensitivity} onSensitivityChange={props.onSensitivityChange} />
   },
   {
     id: "display",
     label: "Display",
     Icon: Activity,
-    Component: (props: SettingGroupProps) => (
-      <Display performanceMonitor={props.performanceMonitor} onPerformanceMonitorChange={props.onPerformanceMonitorChange} />
-    )
+    Component: (props: SettingGroupProps) => <Display performanceMonitor={props.performanceMonitor} onPerformanceMonitorChange={props.onPerformanceMonitorChange} />
   }
 ]
 
-export function Settings({
-  isTouch,
-  onCustomizeHUD,
-  sensitivity,
-  onSensitivityChange,
-  performanceMonitor,
-  onPerformanceMonitorChange
-}: SettingGroupProps) {
+export function Settings({ isTouch, onCustomizeHUD, sensitivity, onSensitivityChange, performanceMonitor, onPerformanceMonitorChange }: SettingGroupProps) {
   const [open, setOpen] = useState(false)
   const [selectedGroupId, setSelectedGroupId] = useState(groups[0].id)
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) ?? groups[0]

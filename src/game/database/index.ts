@@ -115,12 +115,13 @@ export async function loadSettings<Group extends keyof SettingsByGroup>(group: G
     const transaction = database.transaction(group, "readonly")
     const store = transaction.objectStore(group)
     const entries = await Promise.all(
-      Object.keys(DEFAULT_SETTINGS[group]).map((key) =>
-        new Promise<[string, unknown]>((resolve, reject) => {
-          const request = store.get(key)
-          request.onsuccess = () => resolve([key, request.result])
-          request.onerror = () => reject(request.error ?? new Error(`Could not load the ${key} setting.`))
-        })
+      Object.keys(DEFAULT_SETTINGS[group]).map(
+        (key) =>
+          new Promise<[string, unknown]>((resolve, reject) => {
+            const request = store.get(key)
+            request.onsuccess = () => resolve([key, request.result])
+            request.onerror = () => reject(request.error ?? new Error(`Could not load the ${key} setting.`))
+          })
       )
     )
 

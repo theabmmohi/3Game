@@ -4,17 +4,7 @@ import { SquarePen } from "lucide-react"
 import { input } from "@/game/input"
 import { saveSettings } from "@/game/database"
 
-export function Controls({
-  isTouch,
-  onCustomizeHUD,
-  sensitivity,
-  onSensitivityChange
-}: {
-  isTouch: boolean
-  onCustomizeHUD: () => void
-  sensitivity: number
-  onSensitivityChange: (value: number) => void
-}) {
+export function Controls({ isTouch, onCustomizeHUD, sensitivity, onSensitivityChange }: { isTouch: boolean; onCustomizeHUD: () => void; sensitivity: number; onSensitivityChange: (value: number) => void }) {
   return (
     <>
       <div className="flex flex-col gap-2.5 text-xs">

@@ -23,12 +23,13 @@ const Y = new Vector3(0, 1, 0)
 const targetQuat = new Quaternion()
 const currentPosition = new Vector3()
 
-export function Player() {
+export function Player({ onReady }: { onReady: () => void }) {
   const body = useRef<RapierRigidBody>(null)
   const collider = useRef<RapierCollider>(null)
   const visual = useRef<Group>(null)
   const jumpWasPressed = useRef(false)
   const grounded = useRef(false)
+  const ready = useRef(false)
   const { world, rapier } = useRapier()
   const groundRay = useRef<InstanceType<typeof rapier.Ray> | null>(null)
   const [, getKeys] = useKeyboardControls()
@@ -81,7 +82,7 @@ export function Player() {
     const sprinting = sprint || input.mobileSprint
 
     const velocity = body.current.linvel()
-    if ((jump && !jumpWasPressed.current || input.mobileJump) && grounded.current) {
+    if (((jump && !jumpWasPressed.current) || input.mobileJump) && grounded.current) {
       velocity.y = JUMP_VELOCITY
       grounded.current = false
     }
@@ -114,6 +115,11 @@ export function Player() {
       true
     )
     motion.jumping = !grounded.current || velocity.y > 0.05
+
+    if (!ready.current && grounded.current && Math.abs(position.y) < 0.01 && Math.abs(velocity.y) < 0.01) {
+      ready.current = true
+      onReady()
+    }
   })
 
   return (
