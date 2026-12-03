@@ -3,7 +3,9 @@ export const input = {
   moveY: 0,
   yaw: 0,
   pitch: 0.3,
-  sensitivity: 50
+  sensitivity: 50,
+  mobileJump: false,
+  mobileSprint: false
 }
 
 /**

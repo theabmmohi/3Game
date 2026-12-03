@@ -7,13 +7,14 @@ import { useState } from "react"
 
 const groups = [{ id: "controls", label: "Controls", Icon: Gamepad2, Component: Controls }]
 
-export function Settings() {
+export function Settings({ isTouch, onCustomizeHUD }: { isTouch: boolean; onCustomizeHUD: () => void }) {
+  const [open, setOpen] = useState(false)
   const [selectedGroupId, setSelectedGroupId] = useState(groups[0].id)
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) ?? groups[0]
   const SelectedGroup = selectedGroup.Component
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="icon" className="pointer-events-auto fixed top-2 right-2 z-50" />}>
         <SettingsIcon aria-hidden="true" />
       </DialogTrigger>
@@ -29,7 +30,13 @@ export function Settings() {
           ))}
         </ScrollArea>
         <div className="p-2.5">
-          <SelectedGroup />
+          <SelectedGroup
+            isTouch={isTouch}
+            onCustomizeHUD={() => {
+              setOpen(false)
+              onCustomizeHUD()
+            }}
+          />
         </div>
       </DialogContent>
     </Dialog>

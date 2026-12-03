@@ -78,19 +78,21 @@ export function Player() {
     state.camera.lookAt(pivot)
 
     const { forward, back, left, right, sprint, jump } = getKeys()
+    const sprinting = sprint || input.mobileSprint
 
     const velocity = body.current.linvel()
-    if (jump && !jumpWasPressed.current && grounded.current) {
+    if ((jump && !jumpWasPressed.current || input.mobileJump) && grounded.current) {
       velocity.y = JUMP_VELOCITY
       grounded.current = false
     }
     jumpWasPressed.current = jump
+    input.mobileJump = false
 
     direction.set(Number(right) - Number(left) + input.moveX, 0, Number(back) - Number(forward) - input.moveY)
     const walk = Math.min(direction.length(), 1)
     motion.walk = walk
-    motion.sprint = walk > 0 && sprint
-    const speed = sprint ? SPRINT_SPEED : WALK_SPEED
+    motion.sprint = walk > 0 && sprinting
+    const speed = sprinting ? SPRINT_SPEED : WALK_SPEED
     if (walk > 0) {
       direction.setLength(walk).applyAxisAngle(Y, input.yaw)
       motion.vx = direction.x * speed
