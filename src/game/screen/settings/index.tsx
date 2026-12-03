@@ -41,7 +41,7 @@ export function Settings({ isTouch, onCustomizeHUD, sensitivity, onSensitivityCh
       <DialogTrigger render={<Button variant="outline" size="icon" className="pointer-events-auto fixed top-2 right-2 z-50" />}>
         <SettingsIcon aria-hidden="true" />
       </DialogTrigger>
-      <DialogContent className="grid grid-cols-[minmax(20%,auto)_1fr] gap-0 p-0" showCloseButton={false}>
+      <DialogContent className="grid grid-cols-[minmax(20%,auto)_1fr] divide-x h-1/2 gap-0 p-0" showCloseButton={false}>
         <ScrollArea>
           {groups.map(({ id, label, Icon }) => (
             <div key={id}>
