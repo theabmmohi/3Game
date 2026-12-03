@@ -1,13 +1,52 @@
 import { Dialog, DialogTrigger, DialogContent } from "@/components/ui/dialog"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Gamepad2, SettingsIcon } from "lucide-react"
+import { Activity, Gamepad2, SettingsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Controls } from "./controls"
+import { Display } from "./display"
 import { useState } from "react"
 
-const groups = [{ id: "controls", label: "Controls", Icon: Gamepad2, Component: Controls }]
+type SettingGroupProps = {
+  isTouch: boolean
+  onCustomizeHUD: () => void
+  sensitivity: number
+  onSensitivityChange: (value: number) => void
+  performanceMonitor: boolean
+  onPerformanceMonitorChange: (enabled: boolean) => void
+}
 
-export function Settings({ isTouch, onCustomizeHUD }: { isTouch: boolean; onCustomizeHUD: () => void }) {
+const groups = [
+  {
+    id: "controls",
+    label: "Controls",
+    Icon: Gamepad2,
+    Component: (props: SettingGroupProps) => (
+      <Controls
+        isTouch={props.isTouch}
+        onCustomizeHUD={props.onCustomizeHUD}
+        sensitivity={props.sensitivity}
+        onSensitivityChange={props.onSensitivityChange}
+      />
+    )
+  },
+  {
+    id: "display",
+    label: "Display",
+    Icon: Activity,
+    Component: (props: SettingGroupProps) => (
+      <Display performanceMonitor={props.performanceMonitor} onPerformanceMonitorChange={props.onPerformanceMonitorChange} />
+    )
+  }
+]
+
+export function Settings({
+  isTouch,
+  onCustomizeHUD,
+  sensitivity,
+  onSensitivityChange,
+  performanceMonitor,
+  onPerformanceMonitorChange
+}: SettingGroupProps) {
   const [open, setOpen] = useState(false)
   const [selectedGroupId, setSelectedGroupId] = useState(groups[0].id)
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) ?? groups[0]
@@ -32,6 +71,10 @@ export function Settings({ isTouch, onCustomizeHUD }: { isTouch: boolean; onCust
         <div className="p-2.5">
           <SelectedGroup
             isTouch={isTouch}
+            sensitivity={sensitivity}
+            onSensitivityChange={onSensitivityChange}
+            performanceMonitor={performanceMonitor}
+            onPerformanceMonitorChange={onPerformanceMonitorChange}
             onCustomizeHUD={() => {
               setOpen(false)
               onCustomizeHUD()

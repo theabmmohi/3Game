@@ -1,33 +1,20 @@
 import { Slider } from "@/components/ui/slider"
 import { Button } from "@/components/ui/button"
 import { SquarePen } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
 import { input } from "@/game/input"
-import { loadSettings, saveSettings } from "@/game/database"
+import { saveSettings } from "@/game/database"
 
-export function Controls({ isTouch, onCustomizeHUD }: { isTouch: boolean; onCustomizeHUD: () => void }) {
-  const [sensitivity, setSensitivity] = useState(input.sensitivity)
-  const changedByUser = useRef(false)
-
-  useEffect(() => {
-    let active = true
-    void loadSettings("controls").then((settings) => {
-      if (!active || changedByUser.current) return
-      setSensitivity(settings.sensitivity)
-      input.sensitivity = settings.sensitivity
-    })
-
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const updateSensitivity = (value: number) => {
-    changedByUser.current = true
-    setSensitivity(value)
-    input.sensitivity = value
-  }
-
+export function Controls({
+  isTouch,
+  onCustomizeHUD,
+  sensitivity,
+  onSensitivityChange
+}: {
+  isTouch: boolean
+  onCustomizeHUD: () => void
+  sensitivity: number
+  onSensitivityChange: (value: number) => void
+}) {
   return (
     <>
       <div className="flex flex-col gap-2.5 text-xs">
@@ -43,7 +30,7 @@ export function Controls({ isTouch, onCustomizeHUD }: { isTouch: boolean; onCust
           step={1}
           value={[sensitivity]}
           onValueChange={(value) => {
-            if (typeof value !== "number") updateSensitivity(value[0])
+            if (typeof value !== "number") onSensitivityChange(value[0])
           }}
           onValueCommitted={() => {
             void saveSettings("controls", { sensitivity: input.sensitivity }).catch((error: unknown) => {

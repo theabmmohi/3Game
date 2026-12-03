@@ -1,7 +1,9 @@
-import { up as setupControlsStore } from "./migrations/1796299440_controls-store"
+import { up as setupControlsStore } from "./migrations/1796293594_controls-store"
+import { up as setupDisplayStore } from "./migrations/1796293595_display-store"
 
 export type SettingsByGroup = {
   controls: ControlsSettings
+  display: DisplaySettings
 }
 
 export type ControlsSettings = {
@@ -16,14 +18,21 @@ export type MobileHudPositions = {
   sprint: HudPosition
 }
 
+export type DisplaySettings = {
+  performanceMonitor: boolean
+}
+
 type Migration = {
   version: number
   up: (database: IDBDatabase, transaction: IDBTransaction, oldVersion: number) => void
 }
 
 const DATABASE_NAME = "3game"
-const DATABASE_VERSION = 1
-const MIGRATION: Migration = { version: DATABASE_VERSION, up: setupControlsStore }
+const DATABASE_VERSION = 2
+const MIGRATIONS: Migration[] = [
+  { version: 1, up: setupControlsStore },
+  { version: 2, up: setupDisplayStore }
+]
 
 export const DEFAULT_MOBILE_HUD_POSITIONS: MobileHudPositions = {
   jump: { x: 0, y: 0 },
@@ -31,7 +40,8 @@ export const DEFAULT_MOBILE_HUD_POSITIONS: MobileHudPositions = {
 }
 
 const DEFAULT_SETTINGS: SettingsByGroup = {
-  controls: { sensitivity: 50, mobileHud: DEFAULT_MOBILE_HUD_POSITIONS }
+  controls: { sensitivity: 50, mobileHud: DEFAULT_MOBILE_HUD_POSITIONS },
+  display: { performanceMonitor: false }
 }
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -44,8 +54,10 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!transaction) return
       const newVersion = event.newVersion ?? DATABASE_VERSION
 
-      if (MIGRATION.version > event.oldVersion && MIGRATION.version <= newVersion) {
-        MIGRATION.up(database, transaction, event.oldVersion)
+      for (const migration of MIGRATIONS) {
+        if (migration.version > event.oldVersion && migration.version <= newVersion) {
+          migration.up(database, transaction, event.oldVersion)
+        }
       }
     }
 
@@ -81,6 +93,13 @@ function normalizeSettings<Group extends keyof SettingsByGroup>(group: Group, st
         jump: normalizeHudPosition(mobileHud?.jump, DEFAULT_MOBILE_HUD_POSITIONS.jump),
         sprint: normalizeHudPosition(mobileHud?.sprint, DEFAULT_MOBILE_HUD_POSITIONS.sprint)
       }
+    } as SettingsByGroup[Group]
+  }
+
+  if (group === "display") {
+    const settings = stored && typeof stored === "object" ? (stored as Partial<DisplaySettings>) : {}
+    return {
+      performanceMonitor: typeof settings.performanceMonitor === "boolean" ? settings.performanceMonitor : false
     } as SettingsByGroup[Group]
   }
 

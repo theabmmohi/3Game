@@ -2,6 +2,8 @@ import { RequestFullscreen } from "@/components/request-fullscreen"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { Stats } from "@react-three/drei"
 import { Button } from "@/components/ui/button"
+import Draggable from "react-draggable"
+import { input } from "@/game/input"
 import { DEFAULT_MOBILE_HUD_POSITIONS, loadSettings, saveSettings, type HudPosition, type MobileHudPositions } from "@/game/database"
 import { CameraLook } from "./camera-look"
 import { Settings } from "./settings"
@@ -18,17 +20,25 @@ const getCoarsePointer = () => window.matchMedia("(pointer: coarse)").matches
 
 export function Screen() {
   const isTouch = useSyncExternalStore(subscribeToCoarsePointer, getCoarsePointer, () => false)
+  const [settingsLoaded, setSettingsLoaded] = useState(false)
   const [hudEditing, setHudEditing] = useState(false)
+  const [sensitivity, setSensitivity] = useState(input.sensitivity)
+  const [performanceMonitor, setPerformanceMonitor] = useState(false)
   const [mobileHudPositions, setMobileHudPositions] = useState(DEFAULT_MOBILE_HUD_POSITIONS)
   const mobileHudPositionsRef = useRef(mobileHudPositions)
   const userChangedHud = useRef(false)
+  const hudEditorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
-    void loadSettings("controls").then((settings) => {
-      if (!active || userChangedHud.current) return
-      mobileHudPositionsRef.current = settings.mobileHud
-      setMobileHudPositions(settings.mobileHud)
+    void Promise.all([loadSettings("controls"), loadSettings("display")]).then(([controls, display]) => {
+      if (!active) return
+      input.sensitivity = controls.sensitivity
+      setSensitivity(controls.sensitivity)
+      mobileHudPositionsRef.current = controls.mobileHud
+      setMobileHudPositions(controls.mobileHud)
+      setPerformanceMonitor(display.performanceMonitor)
+      setSettingsLoaded(true)
     })
 
     return () => {
@@ -62,31 +72,55 @@ export function Screen() {
     })
   }
 
+  const updatePerformanceMonitor = (enabled: boolean) => {
+    setPerformanceMonitor(enabled)
+    void saveSettings("display", { performanceMonitor: enabled }).catch((error: unknown) => {
+      console.error("Could not save display settings.", error)
+    })
+  }
+
+  const updateSensitivity = (value: number) => {
+    setSensitivity(value)
+    input.sensitivity = value
+  }
+
+  if (!settingsLoaded) return null
+
   return (
     <div className="safe-area pointer-events-none absolute inset-0 flex touch-none select-none">
-      <Stats className="safe-area top-auto! bottom-0! left-0!" />
+      {performanceMonitor && <Stats className="safe-area top-auto! bottom-0! left-0!" />}
 
       <RequestFullscreen className="pointer-events-auto fixed top-2 right-12 z-50" />
-      <Settings isTouch={isTouch} onCustomizeHUD={() => setHudEditing(true)} />
+      <Settings
+        isTouch={isTouch}
+        onCustomizeHUD={() => setHudEditing(true)}
+        sensitivity={sensitivity}
+        onSensitivityChange={updateSensitivity}
+        performanceMonitor={performanceMonitor}
+        onPerformanceMonitorChange={updatePerformanceMonitor}
+      />
 
       {hudEditing && (
-        <div
-          role="status"
-          className="pointer-events-auto fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 border bg-background/90 p-2 text-xs shadow-sm backdrop-blur-sm"
-        >
-          <div>
-            <p className="font-medium">HUD editing mode</p>
-            <p className="text-muted-foreground">Drag the action buttons to reposition them.</p>
+        <Draggable nodeRef={hudEditorRef} handle=".hud-editing-handle">
+          <div
+            ref={hudEditorRef}
+            role="status"
+            className="pointer-events-auto fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 border bg-background/90 p-2 text-xs shadow-sm backdrop-blur-sm"
+          >
+            <div className="hud-editing-handle touch-none cursor-move">
+              <p className="font-medium">HUD editing mode</p>
+              <p className="text-muted-foreground">Drag the action buttons to reposition them.</p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={resetMobileHud}>
+                Reset
+              </Button>
+              <Button size="sm" onClick={() => setHudEditing(false)}>
+                Done
+              </Button>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={resetMobileHud}>
-              Reset
-            </Button>
-            <Button size="sm" onClick={() => setHudEditing(false)}>
-              Done
-            </Button>
-          </div>
-        </div>
+        </Draggable>
       )}
 
       {isTouch && !hudEditing && (
