@@ -1,6 +1,4 @@
-import { up as createLegacySettingsStore } from "./migrations/20261203T120000Z_legacy_settings_store"
-import { up as createControlsStore } from "./migrations/20261203T120100Z_controls_store"
-import { up as splitControlsSettingKeys } from "./migrations/20261203T120200Z_split_controls_setting_keys"
+import { up as setupControlsStore } from "./migrations/1796299440_controls-store"
 
 export type SettingsByGroup = {
   controls: ControlsSettings
@@ -20,16 +18,12 @@ export type MobileHudPositions = {
 
 type Migration = {
   version: number
-  up: (database: IDBDatabase, transaction: IDBTransaction) => void
+  up: (database: IDBDatabase, transaction: IDBTransaction, oldVersion: number) => void
 }
 
 const DATABASE_NAME = "3game"
-const MIGRATIONS: Migration[] = [
-  { version: 1, up: createLegacySettingsStore },
-  { version: 2, up: createControlsStore },
-  { version: 3, up: splitControlsSettingKeys }
-]
-const DATABASE_VERSION = MIGRATIONS.at(-1)?.version ?? 0
+const DATABASE_VERSION = 5
+const MIGRATION: Migration = { version: DATABASE_VERSION, up: setupControlsStore }
 
 export const DEFAULT_MOBILE_HUD_POSITIONS: MobileHudPositions = {
   jump: { x: 0, y: 0 },
@@ -50,10 +44,8 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!transaction) return
       const newVersion = event.newVersion ?? DATABASE_VERSION
 
-      for (const migration of MIGRATIONS) {
-        if (migration.version > event.oldVersion && migration.version <= newVersion) {
-          migration.up(database, transaction)
-        }
+      if (MIGRATION.version > event.oldVersion && MIGRATION.version <= newVersion) {
+        MIGRATION.up(database, transaction, event.oldVersion)
       }
     }
 
