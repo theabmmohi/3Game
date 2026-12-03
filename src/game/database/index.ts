@@ -1,3 +1,7 @@
+import { up as createLegacySettingsStore } from "./migrations/20261203T120000Z_legacy_settings_store"
+import { up as createControlsStore } from "./migrations/20261203T120100Z_controls_store"
+import { up as splitControlsSettingKeys } from "./migrations/20261203T120200Z_split_controls_setting_keys"
+
 export type SettingsByGroup = {
   controls: ControlsSettings
 }
@@ -14,12 +18,19 @@ export type MobileHudPositions = {
   sprint: HudPosition
 }
 
+type Migration = {
+  version: number
+  up: (database: IDBDatabase, transaction: IDBTransaction) => void
+}
+
 const DATABASE_NAME = "3game"
-const DATABASE_VERSION = 2
-const SETTINGS_GROUPS: (keyof SettingsByGroup)[] = ["controls"]
-const SETTINGS_KEY = "settings"
-const LEGACY_STORE = "settings"
-const LEGACY_KEY = "game-settings"
+const MIGRATIONS: Migration[] = [
+  { version: 1, up: createLegacySettingsStore },
+  { version: 2, up: createControlsStore },
+  { version: 3, up: splitControlsSettingKeys }
+]
+const DATABASE_VERSION = MIGRATIONS.at(-1)?.version ?? 0
+
 export const DEFAULT_MOBILE_HUD_POSITIONS: MobileHudPositions = {
   jump: { x: 0, y: 0 },
   sprint: { x: 0, y: 0 }
@@ -36,21 +47,12 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onupgradeneeded = (event) => {
       const database = request.result
       const transaction = request.transaction
+      if (!transaction) return
+      const newVersion = event.newVersion ?? DATABASE_VERSION
 
-      for (const group of SETTINGS_GROUPS) {
-        if (!database.objectStoreNames.contains(group)) database.createObjectStore(group)
-      }
-
-      if (event.oldVersion < 2 && database.objectStoreNames.contains(LEGACY_STORE) && transaction) {
-        const legacyRequest = transaction.objectStore(LEGACY_STORE).get(LEGACY_KEY)
-        legacyRequest.onsuccess = () => {
-          const legacy = legacyRequest.result as Partial<ControlsSettings> | undefined
-          if (legacy) {
-            transaction.objectStore("controls").put(
-              { sensitivity: normalizeSensitivity(legacy.sensitivity) },
-              SETTINGS_KEY
-            )
-          }
+      for (const migration of MIGRATIONS) {
+        if (migration.version > event.oldVersion && migration.version <= newVersion) {
+          migration.up(database, transaction)
         }
       }
     }
@@ -100,13 +102,18 @@ export async function loadSettings<Group extends keyof SettingsByGroup>(group: G
   try {
     database = await openDatabase()
     const transaction = database.transaction(group, "readonly")
-    const request = transaction.objectStore(group).get(SETTINGS_KEY)
-    const stored = await new Promise<unknown>((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error ?? new Error("Could not load game settings."))
-    })
+    const store = transaction.objectStore(group)
+    const entries = await Promise.all(
+      Object.keys(DEFAULT_SETTINGS[group]).map((key) =>
+        new Promise<[string, unknown]>((resolve, reject) => {
+          const request = store.get(key)
+          request.onsuccess = () => resolve([key, request.result])
+          request.onerror = () => reject(request.error ?? new Error(`Could not load the ${key} setting.`))
+        })
+      )
+    )
 
-    return normalizeSettings(group, stored)
+    return normalizeSettings(group, Object.fromEntries(entries))
   } catch {
     return normalizeSettings(group, undefined)
   } finally {
@@ -122,12 +129,10 @@ export async function saveSettings<Group extends keyof SettingsByGroup>(group: G
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(group, "readwrite")
       const store = transaction.objectStore(group)
-      const request = store.get(SETTINGS_KEY)
-      request.onsuccess = () => {
-        const current = request.result && typeof request.result === "object" ? request.result : {}
-        store.put(normalizeSettings(group, { ...current, ...settings }), SETTINGS_KEY)
+      for (const [key, value] of Object.entries(settings)) {
+        const normalized = normalizeSettings(group, { [key]: value }) as Record<string, unknown>
+        store.put(normalized[key], key)
       }
-      request.onerror = () => reject(request.error ?? new Error("Could not read settings before saving."))
       transaction.oncomplete = () => resolve()
       transaction.onerror = () => reject(transaction.error ?? new Error("Could not save game settings."))
       transaction.onabort = () => reject(transaction.error ?? new Error("Saving game settings was canceled."))
