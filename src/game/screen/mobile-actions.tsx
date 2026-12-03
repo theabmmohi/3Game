@@ -72,7 +72,7 @@ export function MobileActions({ editing, positions, onPositionChange, onPosition
           variant="secondary"
           aria-label="Jump"
           title="Jump"
-          className={`pointer-events-auto absolute right-4 bottom-4 size-14 touch-none bg-background/80 p-0 backdrop-blur-sm ${editing ? "border-dashed border-primary" : ""}`}
+          className={`pointer-events-auto absolute right-4 bottom-4 size-14 touch-none bg-background/80 p-0 backdrop-blur-sm ${editing ? "border-dashed border-primary transition-none" : ""}`}
           style={{ right: "max(1rem, env(safe-area-inset-right))", bottom: "max(1rem, env(safe-area-inset-bottom))" }}
           onPointerDown={(event) => {
             startCameraLook(event)
@@ -98,7 +98,7 @@ export function MobileActions({ editing, positions, onPositionChange, onPosition
           variant="secondary"
           aria-label="Sprint"
           title="Sprint"
-          className={`pointer-events-auto absolute right-4 bottom-[calc(1rem+4.5rem)] size-14 touch-none bg-background/80 p-0 backdrop-blur-sm ${editing ? "border-dashed border-primary" : ""}`}
+          className={`pointer-events-auto absolute right-4 bottom-[calc(1rem+4.5rem)] size-14 touch-none bg-background/80 p-0 backdrop-blur-sm ${editing ? "border-dashed border-primary transition-none" : ""}`}
           style={{ right: "max(1rem, env(safe-area-inset-right))", bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem)" }}
           onPointerDown={(event) => {
             startCameraLook(event)
